@@ -1,0 +1,633 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Toyora Kids Planet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky shop header, hero with gilded toy blocks, age tiles, filterable product grid, slide-in checkout drawer (Cart, Delivery, Payment, Done).
+   Look: deep emerald ground, antique gold accents, products shown on dark velvet-like tiles. Dark first, light variant below. */
+:root {
+  --bg: #06201a;
+  --surface: #0c2e23;
+  --surface2: #113a2c;
+  --ink: #f4efe0;
+  --muted: #a3bcae;
+  --line: #25503e;
+  --gold: #d9b44a;
+  --gold-text: #e3c164;
+  --gold-grad: linear-gradient(135deg, #f6e3a1 0%, #d4af37 48%, #a67c1f 100%);
+  --gold-ink-grad: linear-gradient(135deg, #f6e3a1, #d4af37);
+  --on-gold: #1a1405;
+  --emerald: #2a9a73;
+  --on-emerald: #04170f;
+  --danger: #ff8a7d;
+  --glow: rgba(212, 175, 55, .16);
+  --shadow: 0 12px 30px rgba(0, 0, 0, .38);
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f2f6f0; --surface: #ffffff; --surface2: #e6efe4; --ink: #0b2e24; --muted: #4a6558; --line: #cddccd;
+    --gold: #a27a1c; --gold-text: #86610f;
+    --gold-ink-grad: linear-gradient(135deg, #a27a1c, #7a5a10);
+    --on-emerald: #f4efe0; --emerald: #17694d; --danger: #b3261e;
+    --glow: rgba(212, 175, 55, .22); --shadow: 0 12px 26px rgba(11, 46, 36, .14);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f2f6f0; --surface: #ffffff; --surface2: #e6efe4; --ink: #0b2e24; --muted: #4a6558; --line: #cddccd;
+  --gold: #a27a1c; --gold-text: #86610f;
+  --gold-ink-grad: linear-gradient(135deg, #a27a1c, #7a5a10);
+  --on-emerald: #f4efe0; --emerald: #17694d; --danger: #b3261e;
+  --glow: rgba(212, 175, 55, .22); --shadow: 0 12px 26px rgba(11, 46, 36, .14);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 40px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; margin: 0; text-wrap: balance; font-variant-numeric: lining-nums; letter-spacing: -.005em; }
+button { font: inherit; cursor: pointer; color: inherit; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+
+/* soft light that follows the cursor */
+.cursor-glow { position: fixed; top: 0; left: 0; width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%; background: radial-gradient(circle, var(--glow), transparent 65%); pointer-events: none; z-index: 60; opacity: 0; transition: opacity .3s ease; will-change: transform; }
+.cursor-glow.on { opacity: 1; }
+@media (hover: none) { .cursor-glow { display: none; } }
+
+/* hover magnify on every button */
+button, .btn { transition: transform .15s ease, box-shadow .15s ease; }
+button:hover:not(:disabled), .btn:hover { transform: scale(1.08); }
+button:active:not(:disabled), .btn:active { transform: scale(.97); }
+
+/* header */
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+.bar { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+.logo { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); letter-spacing: .01em; }
+.logo .dots { display: grid; grid-template-columns: repeat(2, 11px); gap: 3px; }
+.logo .dots i { width: 11px; height: 11px; border-radius: 3px; display: block; }
+nav.links { display: flex; gap: 26px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; font-size: .82rem; }
+nav.links a { color: var(--ink); text-decoration: none; }
+nav.links a:hover { color: var(--gold-text); }
+.cartbtn { background: transparent; color: var(--ink); border: 1px solid var(--gold); border-radius: 999px; padding: 7px 8px 7px 16px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; font-size: .82rem; display: flex; gap: 10px; align-items: center; }
+.cartbtn .n { background: var(--gold-grad); color: var(--on-gold); border-radius: 999px; min-width: 26px; height: 26px; display: grid; place-items: center; font-size: .8rem; font-weight: 600; letter-spacing: 0; }
+@media (max-width: 640px) { nav.links { display: none; } }
+
+/* hero */
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; padding: 48px 24px 36px; margin-top: 18px; border-radius: 28px; border: 1px solid var(--line); }
+.hero > * { min-width: 0; }
+.eyebrow { font-weight: 500; color: var(--gold-text); letter-spacing: .18em; text-transform: uppercase; font-size: .76rem; display: flex; align-items: center; gap: 12px; }
+.hero h1 { font-size: clamp(2.8rem, 6.6vw, 4.8rem); font-weight: 700; margin: 14px 0 16px; }
+.hero h1 em { font-style: italic; font-weight: 600; background: var(--gold-ink-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { color: var(--muted); max-width: 46ch; margin: 0 0 26px; font-size: 1.05rem; }
+.cta { display: flex; gap: 14px; flex-wrap: wrap; }
+.btn { border: 0; border-radius: 999px; padding: 13px 28px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; text-decoration: none; display: inline-block; font-family: var(--font-body); }
+.btn.main { background: var(--gold-grad); color: var(--on-gold); box-shadow: 0 8px 22px rgba(212, 175, 55, .28); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--gold); }
+.blocks { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; padding: 20px 0; }
+.blk { --r: 0deg; --y: 0px; --s: 1; width: clamp(70px, 16vw, 108px); aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.4rem, 8vw, 4rem); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -8px 0 rgba(0,0,0,.14), var(--shadow); transform: rotate(var(--r)) translateY(var(--y)) scale(var(--s)); transition: transform .2s ease; cursor: pointer; }
+.blk:hover { --s: 1.15; z-index: 1; }
+.blk:nth-child(1) { background: var(--gold-grad); color: var(--on-gold); --r: -7deg; }
+.blk:nth-child(2) { background: var(--emerald); color: var(--on-emerald); --r: 4deg; --y: 14px; }
+.blk:nth-child(3) { background: #f6f0dc; color: #0b2e24; --r: -3deg; --y: -6px; }
+.blk:nth-child(4) { background: var(--surface2); color: var(--gold-text); border: 1px solid var(--gold); --r: 8deg; --y: 10px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; padding: 32px 18px 24px; } }
+
+/* sections */
+section { padding-block: 40px; scroll-margin-top: 80px; }
+.sec-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.sec-head h2 { font-size: clamp(2rem, 4.6vw, 2.9rem); font-weight: 700; }
+.sec-head p { margin: 0; color: var(--muted); }
+
+.ages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.age { border: 0; border-radius: 20px; padding: 20px 18px 18px; text-align: left; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.age b { font-family: var(--font-display); font-size: 2.8rem; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums; }
+.age span { font-weight: 500; letter-spacing: .04em; }
+.age small { opacity: .85; font-size: .85rem; }
+@media (max-width: 760px) { .ages { grid-template-columns: repeat(2, 1fr); } }
+
+.filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips .lbl { font-size: .74rem; font-weight: 500; color: var(--gold-text); letter-spacing: .16em; text-transform: uppercase; min-width: 52px; }
+.chip { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; font-weight: 500; font-size: .88rem; color: var(--ink); }
+.chip:hover { border-color: var(--gold); }
+.chip[aria-pressed="true"] { background: var(--gold-grad); color: var(--on-gold); border-color: transparent; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.card .art { aspect-ratio: 4 / 3; display: grid; place-items: center; border-bottom: 1px solid var(--line); }
+.card .art svg { width: 78%; height: auto; max-width: 100%; filter: drop-shadow(0 8px 10px rgba(0,0,0,.35)); }
+.card .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card h3 { font-size: 1.5rem; font-weight: 700; }
+.meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: .7rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); color: var(--muted); }
+.tag.age { background: transparent; color: var(--gold-text); border-color: var(--gold); }
+.card p { margin: 0; color: var(--muted); font-size: .92rem; }
+.buy { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.price { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; font-variant-numeric: lining-nums tabular-nums; color: var(--gold-text); }
+.add { background: var(--gold-grad); color: var(--on-gold); border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; font-size: .76rem; }
+.add.done { background: var(--emerald); color: var(--on-emerald); }
+.empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 20px; grid-column: 1 / -1; }
+.note { color: var(--muted); font-size: .85rem; margin-top: 16px; }
+
+/* why */
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.why > div { padding: 24px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.why h3 { font-size: 1.6rem; margin-bottom: 6px; }
+.why p { margin: 0; color: var(--muted); }
+
+/* footer */
+footer { margin-top: 32px; padding: 28px; border-radius: 24px; background: var(--surface2); border: 1px solid var(--gold); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
+footer > div { min-width: 0; }
+footer h3 { font-size: 1.5rem; margin-bottom: 6px; color: var(--gold-text); }
+footer p { margin: 0 0 4px; color: var(--ink); opacity: .9; }
+footer .sel { user-select: all; font-weight: 500; letter-spacing: .04em; }
+
+/* checkout drawer */
+.scrim { position: fixed; inset: 0; background: rgba(2, 12, 9, .66); z-index: 40; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--surface); z-index: 50; display: flex; flex-direction: column; border-left: 1px solid var(--gold); overflow: hidden; padding: calc(16px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) 18px; gap: 12px; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; }
+.drawer h2 { font-size: 2rem; }
+.x { background: transparent; border: 1px solid var(--line); border-radius: 50%; width: 40px; height: 40px; font-size: 1.1rem; }
+.steps { display: flex; gap: 6px; }
+.steps button { flex: 1; border: 0; border-bottom: 2px solid var(--line); background: transparent; border-radius: 0; padding: 8px 2px; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; color: var(--muted); }
+.steps button[aria-selected="true"] { color: var(--gold-text); border-bottom-color: var(--gold); }
+.panels { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px 4px 4px 0; }
+.panel { display: flex; flex-direction: column; gap: 12px; }
+.lines { display: flex; flex-direction: column; gap: 10px; }
+.line { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface2); }
+.line b { font-weight: 500; min-width: 0; }
+.line .sub { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.qty { display: flex; align-items: center; gap: 6px; grid-row: span 2; grid-column: 2; align-self: center; }
+.qty button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold); background: transparent; font-weight: 600; }
+.qty span { min-width: 20px; text-align: center; font-weight: 500; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: .8rem; font-weight: 500; color: var(--muted); }
+.field input, .field textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: .95rem; }
+.field textarea { min-height: 72px; resize: vertical; }
+.field.err input, .field.err textarea { border-color: var(--danger); }
+.errmsg { color: var(--danger); font-size: .78rem; min-height: 0; }
+.errmsg:empty { display: none; }
+.help { margin: 0; font-size: .8rem; color: var(--muted); }
+.help a { color: var(--gold-text); }
+.pay-title { font-size: .74rem; font-weight: 500; color: var(--gold-text); letter-spacing: .16em; text-transform: uppercase; }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg button { flex: 1 1 0; border: 1px solid var(--line); background: transparent; border-radius: 12px; padding: 9px 10px; font-size: .86rem; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--gold-grad); color: var(--on-gold); border-color: transparent; }
+.payinfo { border: 1px solid var(--gold); border-radius: 14px; padding: 12px 14px; background: var(--surface2); display: flex; flex-direction: column; gap: 8px; font-size: .88rem; }
+.payinfo .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.payinfo .row span:first-child { color: var(--muted); flex: none; }
+.payinfo .val { font-weight: 500; user-select: all; min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.payinfo ol { margin: 2px 0 0; padding-left: 18px; color: var(--muted); }
+.payinfo .small { margin: 0; font-size: .78rem; color: var(--muted); }
+.summary { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
+.summary .row { display: flex; justify-content: space-between; gap: 10px; }
+.summary .row span:first-child { color: var(--muted); flex: none; }
+.summary .row span:last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.done-box { border: 1px solid var(--gold); border-radius: 16px; padding: 16px; background: var(--surface2); display: flex; flex-direction: column; gap: 6px; }
+.done-box h3 { font-size: 1.7rem; color: var(--gold-text); }
+.done-box p { margin: 0; color: var(--muted); font-size: .92rem; }
+.panel textarea.slip { width: 100%; min-height: 150px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: .82rem; padding: 10px; resize: vertical; }
+.panel .btn { width: 100%; text-align: center; }
+.totalbar { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-display); font-weight: 700; font-size: 1.8rem; font-variant-numeric: lining-nums tabular-nums; padding-top: 8px; border-top: 1px solid var(--line); }
+.totalbar span:last-child { color: var(--gold-text); }
+.drawer > .btn { width: 100%; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: transform .2s, border-color .2s, box-shadow .2s; }
+  .card:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 14px 34px var(--glow); }
+  .drawer { animation: slide .22s ease-out; }
+  @keyframes slide { from { transform: translateX(30px); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, .btn, .blk { transition: none; }
+}
+</style>
+
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="#top" aria-label="Toyora - Kids Planet">
+      <span class="dots" aria-hidden="true"><i style="background:var(--gold-grad)"></i><i style="background:var(--emerald)"></i><i style="background:#f6f0dc;border:1px solid var(--line)"></i><i style="background:var(--surface2);border:1px solid var(--gold)"></i></span>
+      <span>Toyora <small style="font-family:var(--font-body);font-size:.62rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-text);display:block;margin-top:-4px">Kids Planet</small></span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#ages">Ages</a>
+      <a href="#shop">Toys</a>
+      <a href="#why">Why us</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="cartbtn" id="openCart" type="button" aria-label="Open cart">Cart <span class="n" id="count">0</span></button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="hero" style="background: radial-gradient(ellipse at 85% 20%, var(--glow), transparent 60%), linear-gradient(160deg, var(--surface), var(--bg));">
+    <div>
+      <div class="eyebrow"><span style="display:inline-block;width:36px;height:1px;background:var(--gold)"></span>Toys for kids, ages 0 to 12</div>
+      <h1>Toys picked for your child's <em>age</em>.</h1>
+      <p>Every toy shows its age range, piece count and price in rupees. Pick an age first, then find something your child will love.</p>
+      <div class="cta">
+        <a class="btn main" href="#shop">Browse toys</a>
+        <a class="btn ghost" href="#ages">Choose an age</a>
+      </div>
+    </div>
+    <div class="blocks" aria-hidden="true">
+      <div class="blk">T</div><div class="blk">O</div><div class="blk">Y</div><div class="blk">S</div>
+    </div>
+  </div>
+
+  <section id="ages">
+    <div class="sec-head"><div><span style="display:block;width:48px;height:2px;background:var(--gold-grad);margin-bottom:12px"></span><h2>Shop by age</h2></div><p>Tap your child's age.</p></div>
+    <div class="ages">
+      <button class="age" type="button" data-age="0–2" style="background:var(--gold-grad);color:var(--on-gold)"><b>0–2</b><span>Little ones</span><small>Soft, sturdy and easy to hold</small></button>
+      <button class="age" type="button" data-age="3–5" style="background:var(--emerald);color:var(--on-emerald)"><b>3–5</b><span>Learning years</span><small>Shapes, colors and pretend play</small></button>
+      <button class="age" type="button" data-age="6–8" style="background:var(--surface2);color:var(--ink);border:1px solid var(--gold)"><b>6–8</b><span>Builders</span><small>Bricks, remote cars and marble runs</small></button>
+      <button class="age" type="button" data-age="9+" style="background:var(--ink);color:var(--bg)"><b>9+</b><span>Thinkers</span><small>Science kits and strategy games</small></button>
+    </div>
+  </section>
+
+  <section id="shop">
+    <div class="sec-head"><div><span style="display:block;width:48px;height:2px;background:var(--gold-grad);margin-bottom:12px"></span><h2>Our toys</h2></div><p id="result">12 toys</p></div>
+    <div class="filters">
+      <div class="chips" id="ageChips"><span class="lbl">Age</span></div>
+      <div class="chips" id="catChips"><span class="lbl">Type</span></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">These are sample toys and prices. Replace them with your own stock and rates.</p>
+  </section>
+
+  <section id="why">
+    <div class="sec-head"><div><span style="display:block;width:48px;height:2px;background:var(--gold-grad);margin-bottom:12px"></span><h2>Easy to shop</h2></div></div>
+    <div class="why">
+      <div><div style="width:36px;height:36px;border-radius:10px;margin-bottom:14px;background:var(--gold-grad)"></div><h3>Age first</h3><p>Every toy clearly shows the age it is made for, so little ones don't end up with toys that have small parts.</p></div>
+      <div><div style="width:36px;height:36px;border-radius:10px;margin-bottom:14px;background:var(--emerald)"></div><h3>Piece counts</h3><p>Puzzles, bricks and marble runs list their piece count, so it is easy to check that everything is in the box.</p></div>
+      <div><div style="width:36px;height:36px;border-radius:10px;margin-bottom:14px;background:#f6f0dc;border:1px solid var(--gold)"></div><h3>Home delivery</h3><p>Add your address and a map pin, choose cash on delivery or pay online, and send your order to us on WhatsApp.</p></div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div><h3>Toyora - Kids Planet</h3><p>Toys for kids of every age.</p></div>
+    <div><h3>WhatsApp</h3><p class="sel">03XX-XXXXXXX</p><p>Add your own number here.</p></div>
+    <div><h3>Visit us</h3><p>Add your shop address here</p><p>Open 11am – 9pm</p></div>
+  </footer>
+</main>
+
+<div class="cursor-glow" id="glow" aria-hidden="true"></div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Checkout" hidden>
+  <div class="drawer-head"><h2 id="drawerTitle">Checkout</h2><button class="x" id="closeCart" type="button" aria-label="Close checkout">✕</button></div>
+  <div class="steps" id="steps" role="tablist">
+    <button type="button" role="tab" data-step="cart" aria-selected="true">1 Cart</button>
+    <button type="button" role="tab" data-step="delivery" aria-selected="false">2 Delivery</button>
+    <button type="button" role="tab" data-step="payment" aria-selected="false">3 Payment</button>
+  </div>
+
+  <div class="panels">
+    <div class="panel" id="p-cart"><div class="lines" id="lines"></div></div>
+
+    <div class="panel" id="p-delivery" hidden>
+      <div class="field"><label for="fName">Full name</label><input id="fName" autocomplete="name" placeholder="e.g. Ayesha Khan"><span class="errmsg"></span></div>
+      <div class="field"><label for="fPhone">Phone / WhatsApp number</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03XX-XXXXXXX"><span class="errmsg"></span></div>
+      <div class="field"><label for="fCity">City</label><input id="fCity" autocomplete="address-level2" placeholder="e.g. Lahore"><span class="errmsg"></span></div>
+      <div class="field"><label for="fAddr">Full address</label><textarea id="fAddr" autocomplete="street-address" placeholder="House no., street, area"></textarea><span class="errmsg"></span></div>
+      <div class="field"><label for="fLand">Nearby landmark (optional)</label><input id="fLand" placeholder="e.g. Near the main market"><span class="errmsg"></span></div>
+      <div class="field"><label for="fMap">Map location link (optional)</label><input id="fMap" inputmode="url" placeholder="https://maps.app.goo.gl/..."><span class="errmsg"></span>
+        <p class="help"><a href="https://www.google.com/maps" target="_blank" rel="noopener">Open Google Maps</a>, drop a pin on your home, tap Share, copy the link and paste it here. It helps the rider find you.</p></div>
+    </div>
+
+    <div class="panel" id="p-payment" hidden>
+      <div class="pay-title">Payment method</div>
+      <div class="seg" id="payType">
+        <button type="button" data-pay="cod" aria-pressed="true">Cash on delivery</button>
+        <button type="button" data-pay="online" aria-pressed="false">Pay online</button>
+      </div>
+      <div class="payinfo" id="payOnline" hidden>
+        <div class="seg" id="payMethod">
+          <button type="button" data-m="easypaisa" aria-pressed="true">Easypaisa</button>
+          <button type="button" data-m="jazzcash" aria-pressed="false">JazzCash</button>
+          <button type="button" data-m="bank" aria-pressed="false">Bank</button>
+        </div>
+        <div id="payRows"></div>
+        <ol>
+          <li>Send <b id="payAmt">Rs 0</b> to the account above.</li>
+          <li>Enter the transaction ID from your payment receipt below.</li>
+          <li>Send the payment screenshot with your order on WhatsApp.</li>
+        </ol>
+        <div class="field" id="tidField"><label for="fTid">Transaction ID</label><input id="fTid" autocomplete="off" placeholder="From your payment receipt"><span class="errmsg"></span></div>
+        <p class="small">Sample account details. Replace them with your real account before sharing the page.</p>
+      </div>
+      <div class="pay-title">Order summary</div>
+      <div class="summary" id="summary"></div>
+    </div>
+
+    <div class="panel" id="p-done" hidden>
+      <div class="done-box">
+        <h3 id="doneId">Order</h3>
+        <p id="doneMsg">Last step: send this order to the shop on WhatsApp so we can confirm it.</p>
+      </div>
+      <a class="btn main" id="waLink" href="#" target="_blank" rel="noopener" hidden>Send order on WhatsApp</a>
+      <textarea class="slip" id="slip" readonly aria-label="Order details"></textarea>
+      <button class="btn ghost" id="copySlip" type="button">Copy order details</button>
+      <p class="help" id="slipHint"></p>
+    </div>
+  </div>
+
+  <div class="totalbar" id="totalbar"><span>Total</span><span id="total">Rs 0</span></div>
+  <button class="btn main" id="mainBtn" type="button">Continue to delivery</button>
+</aside>
+
+<script>
+(function () {
+  var SHOP_WA = "92300XXXXXXX"; // shop WhatsApp number, international format, digits only (e.g. 923001234567)
+  var AGES = ["0–2", "3–5", "6–8", "9+"];
+  var CATS = ["Baby", "Building", "Puzzles & Games", "Pretend", "Remote & Science"];
+  var T1 = "radial-gradient(circle at 50% 35%, #1f6d52, #0a2c22)";
+  var T2 = "radial-gradient(circle at 50% 35%, #5b4a18, #1b1707)";
+  var T3 = "radial-gradient(circle at 50% 35%, #1d5c5a, #0a2628)";
+  var P = [
+    { id: "rings", n: "Wooden Stacking Rings", age: "0–2", cat: "Baby", price: 1450, pcs: "7 pcs", d: "Stack the rings on the pole. Great for hand-eye coordination.", bg: T2 },
+    { id: "rattle", n: "Soft Rattle Set", age: "0–2", cat: "Baby", price: 990, pcs: "4 pcs", d: "Gentle sounds and soft surfaces for tiny fingers.", bg: T1 },
+    { id: "sorter", n: "Chunky Shape Sorter", age: "0–2", cat: "Baby", price: 1850, pcs: "9 pcs", d: "Learn to fit each shape into the right hole.", bg: T3 },
+    { id: "train", n: "Pull-Along Wooden Train", age: "3–5", cat: "Building", price: 2300, pcs: "5 pcs", d: "Pull the string and link the carriages together.", bg: T1 },
+    { id: "puzzle", n: "Jungle Floor Puzzle", age: "3–5", cat: "Puzzles & Games", price: 1200, pcs: "48 pcs", d: "A big floor puzzle to build together.", bg: T3 },
+    { id: "kitchen", n: "Pretend Kitchen Set", age: "3–5", cat: "Pretend", price: 3400, pcs: "18 pcs", d: "Stove, pot and plates for playing house.", bg: T2 },
+    { id: "board", n: "Magnetic Drawing Board", age: "3–5", cat: "Puzzles & Games", price: 1100, pcs: "1 board + pen", d: "Draw, erase, draw again. No paper needed.", bg: T1 },
+    { id: "bricks", n: "Building Bricks Box", age: "6–8", cat: "Building", price: 2950, pcs: "120 pcs", d: "Colorful bricks to build anything, then take apart and start again.", bg: T3 },
+    { id: "car", n: "Remote Control Car", age: "6–8", cat: "Remote & Science", price: 4200, pcs: "Car + remote", d: "A rechargeable car that goes forward, back and turns.", bg: T2 },
+    { id: "marble", n: "Marble Run Track", age: "6–8", cat: "Building", price: 3750, pcs: "80 pcs", d: "Build tracks and send the marbles rolling down.", bg: T1 },
+    { id: "science", n: "Volcano & Crystals Kit", age: "9+", cat: "Remote & Science", price: 3100, pcs: "6 experiments", d: "Home volcano and crystal experiments, step by step.", bg: T3 },
+    { id: "game", n: "Strategy Board Game", age: "9+", cat: "Puzzles & Games", price: 2600, pcs: "2–4 players", d: "Plan your moves. Fun for the whole family.", bg: T2 }
+  ];
+
+  var A = { blue: "#2a9a73", red: "#c98b6b", yel: "#e0bd54", grn: "#8fb59a", ink: "#8a6420", wh: "#f6f0dc" };
+  function art(id) {
+    var s = "";
+    switch (id) {
+      case "rings":
+        s = '<rect x="57" y="14" width="6" height="70" rx="3" fill="' + A.ink + '"/><rect x="26" y="68" width="68" height="14" rx="7" fill="' + A.blue + '"/><rect x="34" y="52" width="52" height="14" rx="7" fill="' + A.grn + '"/><rect x="42" y="36" width="36" height="14" rx="7" fill="' + A.red + '"/><circle cx="60" cy="22" r="10" fill="' + A.wh + '"/>';
+        break;
+      case "rattle":
+        s = '<rect x="57" y="46" width="7" height="40" rx="3" transform="rotate(-25 60 66)" fill="' + A.ink + '"/><circle cx="46" cy="32" r="22" fill="' + A.wh + '"/><circle cx="38" cy="28" r="5" fill="' + A.red + '"/><circle cx="52" cy="38" r="5" fill="' + A.blue + '"/><circle cx="52" cy="22" r="4" fill="' + A.yel + '"/><circle cx="92" cy="62" r="14" fill="' + A.wh + '"/><circle cx="92" cy="62" r="6" fill="' + A.red + '"/>';
+        break;
+      case "sorter":
+        s = '<rect x="22" y="34" width="76" height="48" rx="8" fill="' + A.wh + '"/><circle cx="44" cy="50" r="9" fill="' + A.ink + '"/><rect x="62" y="42" width="16" height="16" rx="2" fill="' + A.ink + '"/><path d="M30 78 l10-12 l10 12z" fill="' + A.ink + '"/><circle cx="60" cy="18" r="9" fill="' + A.red + '"/><rect x="72" y="14" width="14" height="14" rx="2" fill="' + A.blue + '"/><path d="M28 28 l8-12 l8 12z" fill="' + A.yel + '"/>';
+        break;
+      case "train":
+        s = '<rect x="14" y="46" width="34" height="24" rx="4" fill="' + A.red + '"/><rect x="52" y="46" width="30" height="24" rx="4" fill="' + A.yel + '"/><rect x="86" y="38" width="22" height="32" rx="4" fill="' + A.wh + '"/><rect x="92" y="26" width="10" height="14" rx="2" fill="' + A.ink + '"/><circle cx="28" cy="74" r="8" fill="' + A.ink + '"/><circle cx="66" cy="74" r="8" fill="' + A.ink + '"/><circle cx="98" cy="74" r="8" fill="' + A.ink + '"/><path d="M8 62 q-6 0 -6 -10" stroke="' + A.ink + '" stroke-width="3" fill="none"/>';
+        break;
+      case "puzzle":
+        s = '<rect x="16" y="14" width="88" height="64" rx="8" fill="' + A.wh + '"/><rect x="16" y="14" width="44" height="32" fill="' + A.red + '"/><rect x="60" y="46" width="44" height="32" fill="' + A.blue + '"/><circle cx="60" cy="30" r="7" fill="' + A.red + '"/><circle cx="60" cy="62" r="7" fill="' + A.wh + '"/><path d="M60 46 h44 v-32 h-44z" fill="' + A.yel + '"/><circle cx="76" cy="30" r="6" fill="' + A.ink + '"/>';
+        break;
+      case "kitchen":
+        s = '<rect x="18" y="22" width="84" height="62" rx="8" fill="' + A.wh + '"/><rect x="18" y="22" width="84" height="14" rx="6" fill="' + A.ink + '"/><circle cx="42" cy="54" r="9" fill="' + A.ink + '"/><circle cx="76" cy="54" r="9" fill="' + A.ink + '"/><rect x="34" y="68" width="52" height="10" rx="3" fill="' + A.blue + '"/><rect x="22" y="38" width="8" height="6" rx="3" fill="' + A.red + '"/><rect x="34" y="38" width="8" height="6" rx="3" fill="' + A.yel + '"/>';
+        break;
+      case "board":
+        s = '<rect x="18" y="12" width="84" height="66" rx="8" fill="' + A.wh + '"/><rect x="26" y="20" width="68" height="46" rx="4" fill="#0a2c22"/><path d="M34 52 q10 -24 20 -4 t20 -2 t14 -8" stroke="' + A.yel + '" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="60" cy="72" r="3" fill="' + A.red + '"/>';
+        break;
+      case "bricks":
+        s = '<rect x="18" y="52" width="84" height="30" rx="4" fill="' + A.blue + '"/><rect x="30" y="24" width="60" height="30" rx="4" fill="' + A.red + '"/><rect x="42" y="12" width="12" height="12" rx="2" fill="' + A.red + '"/><rect x="66" y="12" width="12" height="12" rx="2" fill="' + A.red + '"/><rect x="28" y="42" width="12" height="12" rx="2" fill="' + A.blue + '"/><rect x="54" y="42" width="12" height="12" rx="2" fill="' + A.blue + '"/><rect x="80" y="42" width="12" height="12" rx="2" fill="' + A.blue + '"/><rect x="18" y="68" width="30" height="14" rx="3" fill="' + A.yel + '"/>';
+        break;
+      case "car":
+        s = '<path d="M10 62 q0 -14 14 -16 l14 -16 h34 l16 16 q14 2 14 16 v8 h-92z" fill="' + A.yel + '"/><path d="M42 32 h22 l10 14 h-44z" fill="' + A.wh + '"/><circle cx="34" cy="72" r="12" fill="' + A.ink + '"/><circle cx="86" cy="72" r="12" fill="' + A.ink + '"/><circle cx="34" cy="72" r="4" fill="' + A.wh + '"/><circle cx="86" cy="72" r="4" fill="' + A.wh + '"/><path d="M92 20 l12 -8" stroke="' + A.wh + '" stroke-width="3" stroke-linecap="round"/>';
+        break;
+      case "marble":
+        s = '<path d="M14 24 L66 38" stroke="' + A.wh + '" stroke-width="8" stroke-linecap="round"/><path d="M106 50 L50 62" stroke="' + A.wh + '" stroke-width="8" stroke-linecap="round"/><path d="M14 78 L70 80" stroke="' + A.wh + '" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="14" r="7" fill="' + A.red + '"/><circle cx="88" cy="42" r="6" fill="' + A.blue + '"/><circle cx="36" cy="66" r="6" fill="' + A.yel + '"/><rect x="100" y="20" width="6" height="40" rx="3" fill="' + A.ink + '"/>';
+        break;
+      case "science":
+        s = '<path d="M50 12 h20 v22 l24 40 q4 8 -6 8 h-56 q-10 0 -6 -8 l24 -40z" fill="' + A.wh + '"/><path d="M40 60 h40 l14 22 h-68z" fill="' + A.blue + '"/><circle cx="56" cy="50" r="4" fill="' + A.blue + '"/><circle cx="66" cy="42" r="3" fill="' + A.blue + '"/><rect x="46" y="8" width="28" height="7" rx="3" fill="' + A.yel + '"/>';
+        break;
+      case "game":
+        s = '<rect x="16" y="14" width="88" height="64" rx="8" fill="' + A.wh + '"/><path d="M16 46 h88 M60 14 v64" stroke="' + A.ink + '" stroke-width="3"/><rect x="22" y="20" width="32" height="20" fill="' + A.red + '"/><rect x="66" y="52" width="32" height="20" fill="' + A.blue + '"/><circle cx="84" cy="30" r="8" fill="' + A.yel + '"/><circle cx="36" cy="62" r="8" fill="' + A.grn + '"/>';
+        break;
+    }
+    return '<svg viewBox="0 0 120 92" role="img" aria-label="' + id + '">' + s + '</svg>';
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var rs = function (n) { return "Rs " + n.toLocaleString("en-US"); };
+  var fAge = "All", fCat = "All", cart = {}, step = "cart";
+
+  /* ---------- shop grid ---------- */
+  function makeChips(host, list, key) {
+    ["All"].concat(list).forEach(function (v) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = v;
+      b.dataset.v = v; b.dataset.k = key; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () { if (key === "age") fAge = v; else fCat = v; render(); });
+      host.appendChild(b);
+    });
+  }
+  makeChips($("ageChips"), AGES, "age");
+  makeChips($("catChips"), CATS, "cat");
+
+  function render() {
+    document.querySelectorAll(".chip").forEach(function (b) {
+      var on = (b.dataset.k === "age" ? fAge : fCat) === b.dataset.v;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var list = P.filter(function (p) { return (fAge === "All" || p.age === fAge) && (fCat === "All" || p.cat === fCat); });
+    $("result").textContent = list.length + (list.length === 1 ? " toy" : " toys");
+    var g = $("grid");
+    if (!list.length) { g.innerHTML = '<div class="empty">No toys for this age and type yet. Try another type.</div>'; return; }
+    g.innerHTML = list.map(function (p) {
+      return '<article class="card"><div class="art" style="background:' + p.bg + '">' + art(p.id) + '</div><div class="body">' +
+        '<div class="meta"><span class="tag age">Ages ' + p.age + '</span><span class="tag">' + p.cat + '</span><span class="tag">' + p.pcs + '</span></div>' +
+        '<h3>' + p.n + '</h3><p>' + p.d + '</p>' +
+        '<div class="buy"><span class="price">' + rs(p.price) + '</span><button class="add" type="button" data-id="' + p.id + '">Add to cart</button></div></div></article>';
+    }).join("");
+  }
+
+  $("grid").addEventListener("click", function (e) {
+    var b = e.target.closest(".add"); if (!b) return;
+    cart[b.dataset.id] = (cart[b.dataset.id] || 0) + 1;
+    b.textContent = "Added"; b.classList.add("done");
+    setTimeout(function () { b.textContent = "Add to cart"; b.classList.remove("done"); }, 900);
+    updateCart();
+  });
+  document.querySelectorAll(".age").forEach(function (b) {
+    b.addEventListener("click", function () {
+      fAge = b.dataset.age; fCat = "All"; render();
+      $("shop").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  /* ---------- cart ---------- */
+  function find(id) { return P.filter(function (p) { return p.id === id; })[0]; }
+  function cartIds() { return Object.keys(cart).filter(function (k) { return cart[k] > 0; }); }
+  function cartCount() { return cartIds().reduce(function (n, k) { return n + cart[k]; }, 0); }
+  function cartTotal() { return cartIds().reduce(function (n, k) { return n + cart[k] * find(k).price; }, 0); }
+
+  function updateCart() {
+    var ids = cartIds();
+    $("count").textContent = cartCount();
+    $("total").textContent = rs(cartTotal());
+    $("payAmt").textContent = rs(cartTotal());
+    $("lines").innerHTML = ids.length ? ids.map(function (k) {
+      var p = find(k);
+      return '<div class="line"><b>' + p.n + '</b><div class="qty"><button type="button" data-d="-1" data-id="' + k + '" aria-label="Decrease quantity">−</button><span>' + cart[k] + '</span><button type="button" data-d="1" data-id="' + k + '" aria-label="Increase quantity">+</button></div><span class="sub">' + rs(p.price) + ' each, ages ' + p.age + '</span></div>';
+    }).join("") : '<div class="empty">Your cart is empty. Add toys with “Add to cart”.</div>';
+    renderSummary();
+    setStep(step);
+  }
+  $("lines").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-d]"); if (!b) return;
+    cart[b.dataset.id] = Math.max(0, (cart[b.dataset.id] || 0) + Number(b.dataset.d));
+    updateCart();
+  });
+
+  /* ---------- checkout steps ---------- */
+  var TITLES = { cart: "Your cart", delivery: "Delivery details", payment: "Payment", done: "Order ready" };
+  var BTN = { cart: "Continue to delivery", delivery: "Continue to payment", payment: "Confirm order", done: "Start a new order" };
+  function setStep(s) {
+    if (s !== "done" && !cartCount()) s = "cart";
+    step = s;
+    ["cart", "delivery", "payment", "done"].forEach(function (k) { $("p-" + k).hidden = k !== s; });
+    $("steps").hidden = s === "done";
+    $("totalbar").hidden = s === "done";
+    document.querySelectorAll("#steps button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.step === s ? "true" : "false"); });
+    $("drawerTitle").textContent = TITLES[s];
+    $("mainBtn").textContent = BTN[s];
+    $("mainBtn").disabled = s !== "done" && !cartCount();
+    if (s === "payment") renderSummary();
+  }
+  $("steps").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-step]"); if (b) setStep(b.dataset.step);
+  });
+
+  function val(id) { return $(id).value.trim(); }
+  function setErr(id, msg) {
+    var f = $(id).closest(".field");
+    f.classList.toggle("err", !!msg);
+    f.querySelector(".errmsg").textContent = msg || "";
+    return !msg;
+  }
+  function validateDelivery() {
+    var first = null;
+    var checks = [
+      ["fName", val("fName").length < 2 ? "Enter your full name." : ""],
+      ["fPhone", val("fPhone").replace(/\D/g, "").length < 10 ? "Enter a phone number with at least 10 digits." : ""],
+      ["fCity", val("fCity").length < 2 ? "Enter your city." : ""],
+      ["fAddr", val("fAddr").length < 8 ? "Enter your full address: house number, street and area." : ""],
+      ["fMap", val("fMap") && !/^https?:\/\//i.test(val("fMap")) ? "Paste the full link, starting with https://" : ""]
+    ];
+    checks.forEach(function (c) { if (!setErr(c[0], c[1]) && !first) first = c[0]; });
+    if (first) $(first).focus();
+    return !first;
+  }
+  function validatePayment() {
+    if (payType !== "online") return true;
+    var ok = setErr("fTid", val("fTid").length < 6 ? "Enter the transaction ID from your payment receipt." : "");
+    if (!ok) $("fTid").focus();
+    return ok;
+  }
+
+  /* ---------- payment ---------- */
+  var PAY = {
+    easypaisa: { label: "Easypaisa", rows: [["Account title", "Your name here"], ["Easypaisa number", "03XX-XXXXXXX"]] },
+    jazzcash: { label: "JazzCash", rows: [["Account title", "Your name here"], ["JazzCash number", "03XX-XXXXXXX"]] },
+    bank: { label: "Bank transfer", rows: [["Bank", "Your bank name"], ["Account title", "Your name here"], ["IBAN", "PK00 XXXX 0000 0000 0000 0000"]] }
+  };
+  var payType = "cod", payMethod = "easypaisa";
+  function payText() {
+    return payType === "cod" ? "Cash on delivery" : "Online via " + PAY[payMethod].label + ", transaction ID " + val("fTid") + " (screenshot to follow)";
+  }
+  function renderPay() {
+    document.querySelectorAll("#payType button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.pay === payType ? "true" : "false"); });
+    document.querySelectorAll("#payMethod button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.m === payMethod ? "true" : "false"); });
+    $("payOnline").hidden = payType !== "online";
+    $("payRows").innerHTML = PAY[payMethod].rows.map(function (r) { return '<div class="row"><span>' + r[0] + '</span><span class="val">' + r[1] + '</span></div>'; }).join("");
+    renderSummary();
+  }
+  $("payType").addEventListener("click", function (e) { var b = e.target.closest("button[data-pay]"); if (b) { payType = b.dataset.pay; renderPay(); } });
+  $("payMethod").addEventListener("click", function (e) { var b = e.target.closest("button[data-m]"); if (b) { payMethod = b.dataset.m; renderPay(); } });
+
+  function renderSummary() {
+    var box = $("summary");
+    box.textContent = "";
+    [["Items", String(cartCount())], ["Total", rs(cartTotal())], ["Deliver to", val("fName") ? val("fName") + ", " + val("fCity") : "Add details in the Delivery tab"], ["Payment", payType === "cod" ? "Cash on delivery" : PAY[payMethod].label]].forEach(function (r) {
+      var row = document.createElement("div"); row.className = "row";
+      var a = document.createElement("span"); a.textContent = r[0];
+      var b = document.createElement("span"); b.textContent = r[1];
+      row.appendChild(a); row.appendChild(b); box.appendChild(row);
+    });
+  }
+  ["fName", "fCity"].forEach(function (id) { $(id).addEventListener("input", renderSummary); });
+
+  /* ---------- confirm order ---------- */
+  function newOrderId() {
+    var d = new Date(), z = function (n) { return ("0" + n).slice(-2); };
+    return "TKP-" + z(d.getFullYear() % 100) + z(d.getMonth() + 1) + z(d.getDate()) + "-" + Math.floor(1000 + Math.random() * 9000);
+  }
+  function buildSlip(id) {
+    var lines = cartIds().map(function (k) { var p = find(k); return cart[k] + " x " + p.n + " (" + rs(p.price * cart[k]) + ")"; });
+    var out = ["Toyora - Kids Planet", "Order " + id, "", "Items:"].concat(lines, ["Total: " + rs(cartTotal()), "", "Deliver to:", val("fName"), "Phone: " + val("fPhone"), val("fAddr") + ", " + val("fCity")]);
+    if (val("fLand")) out.push("Landmark: " + val("fLand"));
+    if (val("fMap")) out.push("Map location: " + val("fMap"));
+    out.push("", "Payment: " + payText());
+    return out.join("\n");
+  }
+  function confirmOrder() {
+    var id = newOrderId(), text = buildSlip(id);
+    $("doneId").textContent = "Order " + id;
+    $("slip").value = text;
+    var ready = /^\d{11,15}$/.test(SHOP_WA);
+    var link = $("waLink");
+    link.hidden = !ready;
+    if (ready) link.href = "https://wa.me/" + SHOP_WA + "?text=" + encodeURIComponent(text);
+    $("doneMsg").textContent = ready
+      ? "Last step: tap the button to send this order to the shop on WhatsApp. We confirm it once we receive your message." + (payType === "online" ? " Attach your payment screenshot too." : "")
+      : "Last step: copy these order details and send them to the shop on WhatsApp. We confirm the order once we receive your message.";
+    $("slipHint").textContent = "";
+    setStep("done");
+  }
+  $("mainBtn").addEventListener("click", function () {
+    if (step === "cart") { setStep("delivery"); }
+    else if (step === "delivery") { if (validateDelivery()) setStep("payment"); }
+    else if (step === "payment") {
+      if (!validateDelivery()) { setStep("delivery"); return; }
+      if (validatePayment()) confirmOrder();
+    } else {
+      cart = {}; payType = "cod"; payMethod = "easypaisa";
+      ["fName", "fPhone", "fCity", "fAddr", "fLand", "fMap", "fTid"].forEach(function (id) { $(id).value = ""; setErr(id, ""); });
+      renderPay(); updateCart(); setStep("cart");
+    }
+    $("drawer").querySelector(".panels").scrollTop = 0;
+  });
+  $("copySlip").addEventListener("click", function () {
+    var ta = $("slip"), hint = $("slipHint");
+    function sel() { ta.focus(); ta.select(); hint.textContent = "Text selected. Now copy it."; }
+    try {
+      navigator.clipboard.writeText(ta.value).then(function () { hint.textContent = "Order details copied. Paste them into WhatsApp."; }, sel);
+    } catch (err) { sel(); }
+  });
+
+  function openCart(o) { $("drawer").hidden = !o; $("scrim").hidden = !o; if (o) $("closeCart").focus(); else $("openCart").focus(); }
+  $("openCart").addEventListener("click", function () { openCart(true); });
+  $("closeCart").addEventListener("click", function () { openCart(false); });
+  $("scrim").addEventListener("click", function () { openCart(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("drawer").hidden) openCart(false); });
+
+  /* ---------- cursor glow ---------- */
+  var glow = $("glow"), gx = 0, gy = 0, raf = 0;
+  function moveGlow() { raf = 0; glow.style.transform = "translate(" + gx + "px," + gy + "px)"; }
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    gx = e.clientX; gy = e.clientY; glow.classList.add("on");
+    if (!raf) raf = requestAnimationFrame(moveGlow);
+  });
+  document.documentElement.addEventListener("pointerleave", function () { glow.classList.remove("on"); });
+
+  render(); renderPay(); updateCart();
+})();
+</script>
+
+</body></html>
